@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-secondary-fixed-dim: #c1d8e4;
+  --color-surface: #f8f9fa;
+  --color-inverse-primary: #4a8eff;
+  --color-primary-fixed: #d8e2ff;
+  --color-tertiary-dim: #554f6b;
+  --color-on-tertiary-fixed: #3f3a54;
+  --color-on-tertiary: #fcf7ff;
+  --color-on-secondary-fixed-variant: #495f69;
+  --color-on-tertiary-fixed-variant: #5c5672;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-error: #fff7f6;
+  --color-tertiary-fixed-dim: #d5cdee;
+  --color-secondary-fixed: #cfe6f2;
+  --color-on-error-container: #752121;
+  --color-surface-dim: #d1dce0;
+  --color-background: #f8f9fa;
+  --color-surface-container-high: #e3e9ec;
+  --color-primary: #22c55e;
+  --color-on-primary-container: #14532d;
+  --color-surface-container-highest: #e0e9e0;
+  --color-tertiary: #4d7c0f;
+  --color-surface-container: #f0f4f0;
+  --color-secondary-container: #dcfce7;
+  --color-on-surface: #1a2e1a;
+  --color-error-container: #fee2e2;
+  --color-surface-bright: #f8faf8;
+  --color-error-dim: #450a0a;
+  --color-surface-container-low: #f1f7f1;
+  --color-on-tertiary-container: #1a2e05;
+  --color-primary-container: #dcfce7;
+  --color-secondary: #3f6212;
+  --color-error: #b91c1c;
+  --color-on-background: #1a2e1a;
+  --color-on-surface-variant: #4a5d4a;
+  --color-outline-variant: #c0ccc0;
+  --color-tertiary-fixed: #ecfccb;
+  --color-inverse-on-surface: #d1d9d1;
+  --color-surface-tint: #22c55e;
+  --color-outline: #718071;
+  --color-on-secondary-container: #1a2e05;
+  --color-on-primary: #ffffff;
+  --color-on-primary-fixed-variant: #166534;
+  --color-primary-fixed-dim: #86efac;
+  --color-inverse-surface: #1a2e1a;
+  --color-secondary-dim: #a3e635;
+  --color-on-secondary-fixed: #1a2e05;
+  --color-tertiary-container: #ecfccb;
+  --color-on-primary-fixed: #14532d;
+  --color-on-secondary: #ffffff;
+  --color-primary-dim: #16a34a;
+  --color-surface-variant: #e0e9e0;
+
+  --font-headline: "Manrope", sans-serif;
+  --font-body: "Manrope", sans-serif;
+  --font-label: "Inter", sans-serif;
+}
+
+@layer utilities {
+  .glass-panel {
+      backdrop-filter: blur(16px);
+      background-color: rgba(255, 255, 255, 0.85);
+  }
+  .text-balance {
+      text-wrap: balance;
+  }
+  .scale-98 {
+      transform: scale(0.98);
+  }
+}
+
+body {
+  @apply bg-background text-on-background font-body h-screen overflow-hidden;
+}
