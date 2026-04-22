@@ -7,6 +7,7 @@ import ProjectsPage from './pages/Projects';
 import ChatPage from './pages/Chat';
 import LoginPage from './pages/Login';
 import TodosPage from './pages/Todos';
+import FilesPage from './pages/Files';
 import { useAppStore } from './store/useAppStore';
 
 // Placeholder Pages
@@ -20,12 +21,20 @@ const Placeholder = ({ title }) => (
 );
 
 function App() {
-  const { fetchAll, setupRealtime, isLoading, currentUser } = useAppStore();
+  const { fetchAll, setupRealtime, isLoading, currentUser, isDarkMode } = useAppStore();
 
   useEffect(() => {
     fetchAll();
     setupRealtime();
   }, [fetchAll, setupRealtime]);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
 
   if (isLoading) {
     return (
@@ -50,7 +59,7 @@ function App() {
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/notes" element={<TodosPage />} />
           <Route path="/email" element={<Placeholder title="Email Inbox" />} />
-          <Route path="/files" element={<Placeholder title="File Repository" />} />
+          <Route path="/files" element={<FilesPage />} />
         </Routes>
       </MainLayout>
     </Router>

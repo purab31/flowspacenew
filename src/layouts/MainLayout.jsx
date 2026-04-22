@@ -3,20 +3,22 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAppStore } from "../store/useAppStore";
 import NewEntrySlideOver from "../components/NewEntrySlideOver";
 import OnboardingModal from "../components/OnboardingModal";
+import SettingsModal from "../components/SettingsModal";
 import Logo from "../components/Logo";
 
 export default function MainLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { openOnboarding, tasks, currentUser, logout, comments, readReceipts } = useAppStore();
+  const { openOnboarding, tasks, currentUser, logout, comments, readReceipts, toggleTheme, isDarkMode } = useAppStore();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const unreadTasks = tasks.filter(t => t.status === 'todo' && (t.assignees?.includes(currentUser?.id) || t.assignee === currentUser?.id));
+  const unreadTasks = tasks.filter(t => t.status === 'todo' && (t.assignees?.includes(currentUser?.id) || t.assignee === currentUser?.id) && !readReceipts[t.id]);
   const unreadTaskCount = unreadTasks.length;
 
   const lastComment = comments[comments.length - 1];
-  const unreadChatsCount = (lastComment && lastComment.user_id !== currentUser?.id && readReceipts['team_sync'] !== lastComment.id) ? 1 : 0;
+  const unreadChatsCount = (lastComment && lastComment.user_id !== currentUser?.id && readReceipts['global'] !== lastComment.id) ? 1 : 0;
 
   const navItems = [
     { name: "Projects", path: "/projects", icon: "grid_view" },
@@ -65,7 +67,7 @@ export default function MainLayout({ children }) {
                 </span>
                 <span className="flex-1 text-left">{item.name}</span>
                 {item.badge > 0 && (
-                  <span className="w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm">
+                  <span className="w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm">
                     {item.badge}
                   </span>
                 )}
@@ -135,7 +137,11 @@ export default function MainLayout({ children }) {
                     <div className="max-h-[360px] overflow-y-auto style-scroll">
                       {unreadChatsCount > 0 && (
                         <div 
-                          onClick={() => { setIsNotificationsOpen(false); navigate('/chat'); }}
+                          onClick={() => { 
+                            setIsNotificationsOpen(false); 
+                            useAppStore.getState().markThreadRead('global', lastComment?.id);
+                            navigate('/chat'); 
+                          }}
                           className="px-5 py-4 border-b border-slate-50 hover:bg-slate-50 cursor-pointer flex gap-3.5 transition-colors group"
                         >
                            <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
@@ -151,7 +157,11 @@ export default function MainLayout({ children }) {
                       {unreadTasks.map(task => (
                         <div 
                           key={task.id} 
-                          onClick={() => { setIsNotificationsOpen(false); navigate('/tasks'); }}
+                          onClick={() => { 
+                            useAppStore.getState().markThreadRead(task.id, 'acknowledged');
+                            setIsNotificationsOpen(false); 
+                            navigate('/tasks'); 
+                          }}
                           className="px-5 py-4 border-b border-slate-50 hover:bg-slate-50 cursor-pointer flex gap-3.5 transition-colors group"
                         >
                            <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-100 transition-colors">
@@ -209,13 +219,19 @@ export default function MainLayout({ children }) {
                       </span>
                     </div>
                     
-                    <button className="w-full text-left px-5 py-2.5 text-sm font-label font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-2 transition-colors">
+                    <button 
+                      onClick={() => { setIsProfileOpen(false); setIsSettingsOpen(true); }}
+                      className="w-full text-left px-5 py-2.5 text-sm font-label font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-2 transition-colors"
+                    >
                       <span className="material-symbols-outlined text-[18px]">settings</span>
                       Account Settings
                     </button>
-                    <button className="w-full text-left px-5 py-2.5 text-sm font-label font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-2 transition-colors">
-                      <span className="material-symbols-outlined text-[18px]">dark_mode</span>
-                      Theme
+                    <button 
+                      onClick={() => { setIsProfileOpen(false); toggleTheme(); }}
+                      className="w-full text-left px-5 py-2.5 text-sm font-label font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-2 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">{isDarkMode ? 'light_mode' : 'dark_mode'}</span>
+                      {isDarkMode ? 'Light Mode' : 'Dark Mode'}
                     </button>
                     
                     <div className="h-px bg-slate-100 my-1"></div>
@@ -243,6 +259,7 @@ export default function MainLayout({ children }) {
       {/* Global Modals/SlideOvers */}
       <NewEntrySlideOver />
       <OnboardingModal />
+      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
     </div>
   );
 }
